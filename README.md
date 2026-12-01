@@ -1,4 +1,4 @@
-# Bitcoin positioning among Hyperliquid one-month leaders
+# Hyperliquid BTC signal: Bitcoin long/short positioning of the top 500 Hyperliquid traders
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-8C1D12?labelColor=141414)](LICENSE)
 [![Sweep](https://github.com/PrafullJ0shi/hyperliquid-btc-signal/actions/workflows/sweep.yml/badge.svg)](https://github.com/PrafullJ0shi/hyperliquid-btc-signal/actions/workflows/sweep.yml)
@@ -28,6 +28,7 @@ This is **not financial advice** and **not a forecast**. It is a descriptive rea
 - [V2 roadmap: product and developer track](#v2-roadmap-product-and-developer-track)
 - [Architecture](#architecture)
 - [Filters, rate limits, and cadence](#filters-rate-limits-and-cadence)
+- [Documentation](#documentation)
 - [License](#license)
 - [Disclaimer](#disclaimer)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [v2.0 plan](docs/ROADMAP.md)
@@ -75,11 +76,25 @@ Serve the plate:
 
 `GET /api/signal` and `GET /api/history` are served by the local FastAPI process. The public site is static and only needs `site/data/signal.json`.
 
+On Windows (PowerShell):
+
+```powershell
+git clone https://github.com/PrafullJ0shi/hyperliquid-btc-signal
+cd hyperliquid-btc-signal
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt pytest
+python -m app.sweep                          # first run rebuilds the cohort (about 10–15 min)
+python -m http.server 8000 --directory site --bind 127.0.0.1
+```
+
 Unit tests (no network):
 
 ```bash
 .venv/bin/pytest -q
 ```
+
+Result on 1 December 2026 (Python 3, Linux): `73 passed in 0.36s`.
 
 ## Methodology
 
@@ -405,6 +420,7 @@ Would following this signal for 30 days have made money? A reconstructed backtes
 - **Open interest and its 24-hour change** are only as long as the stored history, so that fear and greed component starts empty.
 - **Cohort churn.** The cohort is rebuilt hourly; wallets that join or leave are excluded from flows, but the P(long) series still reflects membership changes.
 - The bootstrap interval and the Bayesian pseudo-count treat wallets as independent. They are not.
+- The 30-day backtest window held no reversal: the signal read SHORT in all 721 hourly reads, so its +32.2% equals always short. It shows no edge.
 - **Liquidations are sampled, not counted.** There is no public market-wide liquidation feed. The tape shows liquidations that touched the 1,000 tracked wallets' fills, so totals are lower bounds and the wave detector's norm is built from the same partial view. The open-interest proxy is an upper bound because voluntary closes also reduce open interest.
 - **Flows see snapshots, not every trade.** A position opened and closed between two sweeps (about 30 minutes, sometimes longer when GitHub delays a scheduled run) is invisible, and "trimmed" means part of a position was cut within one step. Windows longer than the stored history are disabled until it exists.
 - **Whales and worked orders are found only among tracked wallets**, and fills are requested only for wallets whose size moved by at least USD 25,000 since the previous sweep (at most 50 per sweep, four hours back). A TWAP-like pattern is a heuristic: a market maker's resting fills or a series of discretionary trades can look the same.
@@ -505,6 +521,15 @@ The live workflow is [`.github/workflows/sweep.yml`](.github/workflows/sweep.yml
 | Actions | every 30 minutes | A full 700-wallet `portfolio` pass is about ten to fifteen minutes, which would overlap a 15-minute cron. Portfolio is refreshed at most hourly. |
 
 The leaderboard is the undocumented public file [https://stats-data.hyperliquid.xyz/Mainnet/leaderboard](https://stats-data.hyperliquid.xyz/Mainnet/leaderboard) (about 38 MB, typically close to hourly). It is cached with `If-None-Match`. All other reads are official `POST https://api.hyperliquid.xyz/info` requests.
+
+## Documentation
+
+- [docs/ROADMAP.md](docs/ROADMAP.md): v2.0 plan
+- [DESIGN.md](DESIGN.md): design notes for the plate
+- [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md)
+- [research/backtest-30d/README.md](research/backtest-30d/README.md): the backtest write-up
+
+Built with AI-assisted coding. Every figure in this README comes from a script or data file in this repository.
 
 ## License
 
