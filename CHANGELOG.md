@@ -2,6 +2,11 @@
 
 Notable changes to this project are listed here. Dates are in IST (UTC+5:30). The live plate is [prafullj0shi.github.io/hyperliquid-btc-signal](https://prafullj0shi.github.io/hyperliquid-btc-signal/).
 
+## Unreleased — 1 December 2026
+
+- Documentation update: README title with search terms, Windows PowerShell setup, the current test result, a Documentation section and a backtest limit line.
+- Site: clearer page title, canonical URL, Open Graph and Twitter tags, `robots.txt` and `sitemap.xml`.
+
 ## 1.2.0 — 25 November 2026
 
 The current public release: a Backtest tab, a Flows tab, and a more reliable publish path.
